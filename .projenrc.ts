@@ -14,6 +14,7 @@ const project = new ProjenCdkConstructLibrary({
     's3',
   ],
   repositoryUrl: 'https://github.com/gammarers-aws-cdk-constructs/cloudfront-oac-binder.git',
+  releaseToNpm: true,
   devDeps: [
     // my-projen-projects
     '@gammarers/projen-projects@^0.8.0',
