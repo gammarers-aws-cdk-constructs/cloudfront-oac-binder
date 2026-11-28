@@ -1,0 +1,115 @@
+import { Fn, Token, type Duration } from 'aws-cdk-lib';
+import {
+  OriginBase,
+  OriginProtocolPolicy,
+  OriginSslPolicy,
+  type CfnDistribution,
+  type IOrigin,
+  type IOriginAccessControl,
+} from 'aws-cdk-lib/aws-cloudfront';
+
+const HTTPS_PREFIX = 'https://';
+
+/**
+ * Reject a resolved Function URL that is not https or has no host name.
+ * Tokens stay unresolved so CloudFormation can supply the URL later.
+ */
+const ensureFunctionUrl = (functionUrl: string): void => {
+  if (Token.isUnresolved(functionUrl)) {
+    return;
+  }
+
+  const host = functionUrl.startsWith(HTTPS_PREFIX)
+    ? functionUrl.slice(HTTPS_PREFIX.length).split('/')[0]
+    : '';
+
+  if (host.length > 0) {
+    return;
+  }
+
+  throw new Error('functionUrl must be an https URL that includes a host name');
+};
+
+/**
+ * Function URL origin addressed by its URL string and an origin access control.
+ */
+export interface FunctionUrlOacOriginProps {
+  /**
+   * Function URL. A token is accepted. A trailing slash is optional.
+   */
+  readonly functionUrl: string;
+
+  /**
+   * Origin access control in the same stack as the distribution.
+   * Use a Lambda Function URL access control. A mismatched origin type fails at deploy time.
+   */
+  readonly originAccessControl: IOriginAccessControl;
+
+  /**
+   * How long CloudFront waits for the Function URL to respond.
+   * Omitted values are left out of the template.
+   */
+  readonly readTimeout?: Duration;
+
+  /**
+   * How long CloudFront keeps its connection to the Function URL.
+   * Omitted values are left out of the template.
+   */
+  readonly keepaliveTimeout?: Duration;
+
+  /**
+   * Headers CloudFront adds when it calls the Function URL.
+   * Omitted values are left out of the template.
+   */
+  readonly customHeaders?: Record<string, string>;
+
+  /**
+   * Region where Origin Shield runs. Omitted values are left out of the template.
+   */
+  readonly originShieldRegion?: string;
+}
+
+/**
+ * CloudFront origin for a Lambda Function URL in any region.
+ *
+ * `bind` returns only the origin property. Invoke permission stays in the
+ * function's stack. The class is an {@link IOrigin}, so a distribution behavior
+ * or an origin group can take it.
+ */
+export class FunctionUrlOacOrigin extends OriginBase implements IOrigin {
+  private readonly readTimeout: Duration | undefined;
+  private readonly keepaliveTimeout: Duration | undefined;
+
+  /**
+   * @param props Function URL and the origin access control in the distribution stack.
+   * @throws Error when a resolved `functionUrl` is not an https URL with a host name.
+   */
+  constructor(props: FunctionUrlOacOriginProps) {
+    ensureFunctionUrl(props.functionUrl);
+
+    // `https://host/path` splits into `https:`, ``, and `host`.
+    const domainName = Fn.select(2, Fn.split('/', props.functionUrl));
+
+    super(domainName, {
+      originAccessControlId: props.originAccessControl.originAccessControlId,
+      ...(props.customHeaders !== undefined ? { customHeaders: props.customHeaders } : {}),
+      ...(props.originShieldRegion !== undefined ? { originShieldRegion: props.originShieldRegion } : {}),
+    });
+
+    this.readTimeout = props.readTimeout;
+    this.keepaliveTimeout = props.keepaliveTimeout;
+  }
+
+  /**
+   * HTTPS-only origin with TLS 1.2. Timeouts are included only when set.
+   */
+  protected renderCustomOriginConfig(): CfnDistribution.CustomOriginConfigProperty {
+    // OAC signs the Lambda hostname, so CloudFront must use HTTPS and TLS 1.2.
+    return {
+      originProtocolPolicy: OriginProtocolPolicy.HTTPS_ONLY,
+      originSslProtocols: [OriginSslPolicy.TLS_V1_2],
+      ...(this.readTimeout !== undefined ? { originReadTimeout: this.readTimeout.toSeconds() } : {}),
+      ...(this.keepaliveTimeout !== undefined ? { originKeepaliveTimeout: this.keepaliveTimeout.toSeconds() } : {}),
+    };
+  }
+}

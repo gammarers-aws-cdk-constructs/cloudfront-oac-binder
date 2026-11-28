@@ -396,6 +396,7 @@
             "jsii-rosetta",
             "jsii",
             "projen",
+            "s3-secure-bucket",
             "ts-jest",
             "ts-node",
             "typescript",

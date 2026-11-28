@@ -84,6 +84,11 @@
       "type": "build"
     },
     {
+      "name": "s3-secure-bucket",
+      "version": "^0.9.0",
+      "type": "build"
+    },
+    {
       "name": "ts-jest",
       "type": "build"
     },

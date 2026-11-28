@@ -1,9 +1,2 @@
-import { Construct } from 'constructs';
-
-export class CloudFrontOacBinder extends Construct {
-  constructor(scope: Construct, id: string) {
-    super(scope, id);
-
-    // define resources here...
-  }
-}
+export * from './function-url-oac-origin';
+export * from './s3-oac-origin';
