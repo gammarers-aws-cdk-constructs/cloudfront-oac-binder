@@ -170,10 +170,10 @@ Deploy checklist:
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
 | `functionUrl` | `string` | Yes | Function URL. A token is accepted. A trailing slash is optional. A resolved value must start with `https://` and include a host name. |
-| `originAccessControl` | `cloudfront.IOriginAccessControl` | Yes | Origin access control in the distribution stack. Use a Lambda Function URL access control. |
+| `originAccessControl` | `cloudfront.IOriginAccessControl` | Yes | Origin access control in the distribution stack. Use a Lambda Function URL access control. A same-app control with a different origin type fails at construction. An imported control is not checked, because its origin type is unknown. |
 | `readTimeout` | `Duration` | No | How long CloudFront waits for the Function URL to respond. Omitted values are left out of the template. |
 | `keepaliveTimeout` | `Duration` | No | How long CloudFront keeps its connection to the Function URL. Omitted values are left out of the template. |
-| `customHeaders` | `{[ key: string ]: string}` | No | Headers CloudFront adds when it calls the Function URL. Omitted values are left out of the template. |
+| `customHeaders` | `FunctionUrlOacOriginCustomHeader[]` | No | Headers CloudFront adds when it calls the Function URL. Omitted values are left out of the template. |
 | `originShieldRegion` | `string` | No | Region where Origin Shield runs. Omitted values are left out of the template. |
 
 ### S3OacOrigin
@@ -181,9 +181,9 @@ Deploy checklist:
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
 | `bucketRegionalDomainName` | `string` | Yes | Bucket regional domain name (`bucket.bucketRegionalDomainName`). A token is accepted. |
-| `originAccessControl` | `cloudfront.IOriginAccessControl` | Yes | Origin access control in the distribution stack. Use an S3 access control. |
+| `originAccessControl` | `cloudfront.IOriginAccessControl` | Yes | Origin access control in the distribution stack. Use an S3 access control. A same-app control with a different origin type fails at construction. An imported control is not checked, because its origin type is unknown. |
 | `originPath` | `string` | No | Path CloudFront appends to the bucket domain. A resolved value gains a leading slash and loses a trailing slash. A token is kept as given. Omitted values are left out of the template. |
-| `customHeaders` | `{[ key: string ]: string}` | No | Headers CloudFront adds when it calls the bucket. Omitted values are left out of the template. |
+| `customHeaders` | `S3OacOriginCustomHeader[]` | No | Headers CloudFront adds when it calls the bucket. Omitted values are left out of the template. |
 | `originShieldRegion` | `string` | No | Region where Origin Shield runs. Omitted values are left out of the template. |
 
 ## API
