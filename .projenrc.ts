@@ -18,7 +18,7 @@ const project = new ProjenCdkConstructLibrary({
   npmTrustedPublishing: true,
   devDeps: [
     // my-projen-projects
-    '@gammarers/projen-projects@^0.8.0',
+    '@gammarers/projen-projects@^0.9.3',
     // my modules
     's3-secure-bucket@^0.9.0',
   ],
