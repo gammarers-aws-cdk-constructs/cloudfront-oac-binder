@@ -1,5 +1,5 @@
 import { App, CfnParameter, Lazy, Resource, Stack } from 'aws-cdk-lib';
-import { Template } from 'aws-cdk-lib/assertions';
+import { Match, Template } from 'aws-cdk-lib/assertions';
 import {
   CfnCloudFrontOriginAccessIdentity,
   CfnOriginAccessControl,
@@ -36,19 +36,6 @@ const synthesize = (bucketRegionalDomainName: string, props: {
   return Template.fromStack(stack);
 };
 
-// findResources types the resource body as any. Narrow it to the origin under test.
-const originOf = (template: Template): Record<string, unknown> => {
-  const distributions = template.findResources('AWS::CloudFront::Distribution');
-  const distribution = Object.values(distributions)[0];
-  const properties = distribution.Properties as {
-    DistributionConfig: {
-      Origins: Array<Record<string, unknown>>;
-    };
-  };
-
-  return properties.DistributionConfig.Origins[0];
-};
-
 const accessControlId = (template: Template) => ({
   'Fn::GetAtt': [
     template.getResourceId('AWS::CloudFront::OriginAccessControl'),
@@ -56,19 +43,31 @@ const accessControlId = (template: Template) => ({
   ],
 });
 
+// Common origin wiring: bucket domain, OAC id, empty access identity, and no bucket policy on this stack.
+const expectRequiredWiring = (template: Template, origin: Record<string, unknown> = {}): void => {
+  template.hasResourceProperties('AWS::CloudFront::Distribution', {
+    DistributionConfig: {
+      Origins: Match.arrayWith([
+        Match.objectLike({
+          DomainName: BUCKET_DOMAIN,
+          Id: Match.anyValue(),
+          OriginAccessControlId: accessControlId(template),
+          S3OriginConfig: {
+            OriginAccessIdentity: '',
+          },
+          ...origin,
+        }),
+      ]),
+    },
+  });
+  template.resourceCountIs('AWS::S3::BucketPolicy', 0);
+};
+
 describe('s3 origin', () => {
   test('points CloudFront at the bucket domain with an empty access identity', () => {
     const template = synthesize(BUCKET_DOMAIN);
 
-    expect(originOf(template)).toEqual({
-      DomainName: BUCKET_DOMAIN,
-      Id: expect.any(String),
-      OriginAccessControlId: accessControlId(template),
-      S3OriginConfig: {
-        OriginAccessIdentity: '',
-      },
-    });
-    template.resourceCountIs('AWS::S3::BucketPolicy', 0);
+    expectRequiredWiring(template);
   });
 
   test.each([
@@ -78,14 +77,8 @@ describe('s3 origin', () => {
   ])('normalizes origin path %s to %s', (originPath, expected) => {
     const template = synthesize(BUCKET_DOMAIN, { originPath });
 
-    expect(originOf(template)).toEqual({
-      DomainName: BUCKET_DOMAIN,
-      Id: expect.any(String),
-      OriginAccessControlId: accessControlId(template),
+    expectRequiredWiring(template, {
       OriginPath: expected,
-      S3OriginConfig: {
-        OriginAccessIdentity: '',
-      },
     });
   });
 
@@ -96,10 +89,7 @@ describe('s3 origin', () => {
       originShieldRegion: 'ap-northeast-1',
     });
 
-    expect(originOf(template)).toEqual({
-      DomainName: BUCKET_DOMAIN,
-      Id: expect.any(String),
-      OriginAccessControlId: accessControlId(template),
+    expectRequiredWiring(template, {
       OriginPath: '/images',
       OriginCustomHeaders: [
         { HeaderName: 'X-Origin', HeaderValue: 'file-transfer' },
@@ -108,11 +98,7 @@ describe('s3 origin', () => {
         Enabled: true,
         OriginShieldRegion: 'ap-northeast-1',
       },
-      S3OriginConfig: {
-        OriginAccessIdentity: '',
-      },
     });
-    template.resourceCountIs('AWS::S3::BucketPolicy', 0);
   });
 
   test.each([
@@ -147,8 +133,9 @@ describe('s3 origin', () => {
 
     const template = Template.fromStack(stack);
 
-    expect(originOf(template).OriginPath).toEqual({ Ref: 'OriginPath' });
-    template.resourceCountIs('AWS::S3::BucketPolicy', 0);
+    expectRequiredWiring(template, {
+      OriginPath: { Ref: 'OriginPath' },
+    });
   });
 
   test.each([

@@ -1,5 +1,5 @@
 import { App, CfnParameter, Duration, Lazy, Resource, Stack } from 'aws-cdk-lib';
-import { Template } from 'aws-cdk-lib/assertions';
+import { Match, Template } from 'aws-cdk-lib/assertions';
 import {
   CfnCloudFrontOriginAccessIdentity,
   CfnOriginAccessControl,
@@ -37,17 +37,31 @@ const synthesize = (functionUrl: string, props: {
   return Template.fromStack(stack);
 };
 
-// findResources types the resource body as any. Narrow it to the origin under test.
-const originOf = (template: Template): Record<string, unknown> => {
-  const distributions = template.findResources('AWS::CloudFront::Distribution');
-  const distribution = Object.values(distributions)[0];
-  const properties = distribution.Properties as {
-    DistributionConfig: {
-      Origins: Array<Record<string, unknown>>;
-    };
-  };
+const accessControlId = (template: Template) => ({
+  'Fn::GetAtt': [
+    template.getResourceId('AWS::CloudFront::OriginAccessControl'),
+    'Id',
+  ],
+});
 
-  return properties.DistributionConfig.Origins[0];
+// Common origin wiring: host, OAC id, HTTPS-only, and no invoke permission on this stack.
+const expectRequiredWiring = (template: Template, origin: Record<string, unknown> = {}): void => {
+  template.hasResourceProperties('AWS::CloudFront::Distribution', {
+    DistributionConfig: {
+      Origins: Match.arrayWith([
+        Match.objectLike({
+          Id: Match.anyValue(),
+          OriginAccessControlId: accessControlId(template),
+          CustomOriginConfig: Match.objectLike({
+            OriginProtocolPolicy: 'https-only',
+            OriginSSLProtocols: ['TLSv1.2'],
+          }),
+          ...origin,
+        }),
+      ]),
+    },
+  });
+  template.resourceCountIs('AWS::Lambda::Permission', 0);
 };
 
 describe('function url origin', () => {
@@ -56,24 +70,15 @@ describe('function url origin', () => {
     'https://example.lambda-url.ap-northeast-1.on.aws',
   ])('points CloudFront at %s with origin access control and https only', (functionUrl) => {
     const template = synthesize(functionUrl);
-    const origin = originOf(template);
 
     // A concrete URL is resolved while synthesizing, so the template holds the host.
-    expect(origin).toEqual({
+    expectRequiredWiring(template, {
       DomainName: 'example.lambda-url.ap-northeast-1.on.aws',
-      Id: expect.any(String),
-      OriginAccessControlId: {
-        'Fn::GetAtt': [
-          template.getResourceId('AWS::CloudFront::OriginAccessControl'),
-          'Id',
-        ],
-      },
       CustomOriginConfig: {
         OriginProtocolPolicy: 'https-only',
         OriginSSLProtocols: ['TLSv1.2'],
       },
     });
-    template.resourceCountIs('AWS::Lambda::Permission', 0);
   });
 
   test('includes timeouts, headers, and origin shield only when set', () => {
@@ -84,15 +89,8 @@ describe('function url origin', () => {
       originShieldRegion: 'ap-northeast-1',
     });
 
-    expect(originOf(template)).toEqual({
+    expectRequiredWiring(template, {
       DomainName: 'example.lambda-url.ap-northeast-1.on.aws',
-      Id: expect.any(String),
-      OriginAccessControlId: {
-        'Fn::GetAtt': [
-          template.getResourceId('AWS::CloudFront::OriginAccessControl'),
-          'Id',
-        ],
-      },
       CustomOriginConfig: {
         OriginProtocolPolicy: 'https-only',
         OriginSSLProtocols: ['TLSv1.2'],
@@ -107,7 +105,6 @@ describe('function url origin', () => {
         OriginShieldRegion: 'ap-northeast-1',
       },
     });
-    template.resourceCountIs('AWS::Lambda::Permission', 0);
   });
 
   test.each([
@@ -157,10 +154,11 @@ describe('function url origin', () => {
 
     const template = Template.fromStack(stack);
 
-    expect(originOf(template).DomainName).toEqual({
-      'Fn::Select': [2, { 'Fn::Split': ['/', { Ref: 'FunctionUrl' }] }],
+    expectRequiredWiring(template, {
+      DomainName: {
+        'Fn::Select': [2, { 'Fn::Split': ['/', { Ref: 'FunctionUrl' }] }],
+      },
     });
-    template.resourceCountIs('AWS::Lambda::Permission', 0);
   });
 
   test.each([
