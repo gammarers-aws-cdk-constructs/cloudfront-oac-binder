@@ -15,7 +15,7 @@ const HTTPS_PREFIX = 'https://';
 /**
  * One header CloudFront adds when it calls the origin.
  */
-export interface FunctionUrlOacOriginCustomHeader {
+export interface FunctionURLOacOriginCustomHeader {
   /**
    * Header name.
    */
@@ -31,7 +31,7 @@ export interface FunctionUrlOacOriginCustomHeader {
  * Convert the public header list into the map OriginBase expects.
  */
 const customHeaderMap = (
-  customHeaders: readonly FunctionUrlOacOriginCustomHeader[],
+  customHeaders: readonly FunctionURLOacOriginCustomHeader[],
 ): Record<string, string> => {
   return Object.fromEntries(customHeaders.map((header) => [header.headerName, header.headerValue]));
 };
@@ -40,20 +40,20 @@ const customHeaderMap = (
  * Reject a resolved Function URL that is not https or has no host name.
  * Tokens stay unresolved so CloudFormation can supply the URL later.
  */
-const ensureFunctionUrl = (functionUrl: string): void => {
-  if (Token.isUnresolved(functionUrl)) {
+const ensureFunctionURL = (functionURL: string): void => {
+  if (Token.isUnresolved(functionURL)) {
     return;
   }
 
-  const host = functionUrl.startsWith(HTTPS_PREFIX)
-    ? functionUrl.slice(HTTPS_PREFIX.length).split('/')[0]
+  const host = functionURL.startsWith(HTTPS_PREFIX)
+    ? functionURL.slice(HTTPS_PREFIX.length).split('/')[0]
     : '';
 
   if (host.length > 0) {
     return;
   }
 
-  throw new Error('functionUrl must be an https URL that includes a host name');
+  throw new Error('functionURL must be an https URL that includes a host name');
 };
 
 /**
@@ -90,7 +90,7 @@ const isOriginAccessControlConfig = (
  * Reject a same-app origin access control whose origin type is known and is not a Function URL.
  * Skip the check when the type cannot be read.
  */
-const ensureFunctionUrlOriginAccessControl = (originAccessControl: IOriginAccessControl): void => {
+const ensureFunctionURLOriginAccessControl = (originAccessControl: IOriginAccessControl): void => {
   const originType = originTypeOf(originAccessControl);
 
   if (originType === undefined) {
@@ -107,11 +107,11 @@ const ensureFunctionUrlOriginAccessControl = (originAccessControl: IOriginAccess
 /**
  * Function URL origin addressed by its URL string and an origin access control.
  */
-export interface FunctionUrlOacOriginProps {
+export interface FunctionURLOacOriginProps {
   /**
    * Function URL. A token is accepted. A trailing slash is optional.
    */
-  readonly functionUrl: string;
+  readonly functionURL: string;
 
   /**
    * Origin access control in the same stack as the distribution.
@@ -137,7 +137,7 @@ export interface FunctionUrlOacOriginProps {
    * Headers CloudFront adds when it calls the Function URL.
    * Omitted values are left out of the template.
    */
-  readonly customHeaders?: FunctionUrlOacOriginCustomHeader[];
+  readonly customHeaders?: FunctionURLOacOriginCustomHeader[];
 
   /**
    * Region where Origin Shield runs. Omitted values are left out of the template.
@@ -152,21 +152,21 @@ export interface FunctionUrlOacOriginProps {
  * function's stack. The class is an {@link IOrigin}, so a distribution behavior
  * or an origin group can take it.
  */
-export class FunctionUrlOacOrigin extends OriginBase implements IOrigin {
+export class FunctionURLOacOrigin extends OriginBase implements IOrigin {
   private readonly readTimeout: Duration | undefined;
   private readonly keepaliveTimeout: Duration | undefined;
 
   /**
    * @param props Function URL and the origin access control in the distribution stack.
-   * @throws Error when a resolved `functionUrl` is not an https URL with a host name.
+   * @throws Error when a resolved `functionURL` is not an https URL with a host name.
    * @throws Error when a same-app `originAccessControl` is not a Lambda Function URL origin access control.
    */
-  constructor(props: FunctionUrlOacOriginProps) {
-    ensureFunctionUrl(props.functionUrl);
-    ensureFunctionUrlOriginAccessControl(props.originAccessControl);
+  constructor(props: FunctionURLOacOriginProps) {
+    ensureFunctionURL(props.functionURL);
+    ensureFunctionURLOriginAccessControl(props.originAccessControl);
 
     // `https://host/path` splits into `https:`, ``, and `host`.
-    const domainName = Fn.select(2, Fn.split('/', props.functionUrl));
+    const domainName = Fn.select(2, Fn.split('/', props.functionURL));
 
     super(domainName, {
       originAccessControlId: props.originAccessControl.originAccessControlId,

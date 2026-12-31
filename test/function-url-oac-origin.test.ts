@@ -10,14 +10,14 @@ import {
   type IOriginAccessControl,
   type OriginAccessControlReference,
 } from 'aws-cdk-lib/aws-cloudfront';
-import { FunctionUrlOacOrigin, type FunctionUrlOacOriginCustomHeader } from '../src';
+import { FunctionURLOacOrigin, type FunctionURLOacOriginCustomHeader } from '../src';
 
 const FUNCTION_URL = 'https://example.lambda-url.ap-northeast-1.on.aws/';
 
-const synthesize = (functionUrl: string, props: {
+const synthesize = (functionURL: string, props: {
   readTimeout?: Duration;
   keepaliveTimeout?: Duration;
-  customHeaders?: FunctionUrlOacOriginCustomHeader[];
+  customHeaders?: FunctionURLOacOriginCustomHeader[];
   originShieldRegion?: string;
 } = {}): Template => {
   const app = new App();
@@ -26,8 +26,8 @@ const synthesize = (functionUrl: string, props: {
 
   new Distribution(stack, 'Distribution', {
     defaultBehavior: {
-      origin: new FunctionUrlOacOrigin({
-        functionUrl,
+      origin: new FunctionURLOacOrigin({
+        functionURL,
         originAccessControl,
         ...props,
       }),
@@ -68,8 +68,8 @@ describe('function url origin', () => {
   test.each([
     FUNCTION_URL,
     'https://example.lambda-url.ap-northeast-1.on.aws',
-  ])('points CloudFront at %s with origin access control and https only', (functionUrl) => {
-    const template = synthesize(functionUrl);
+  ])('points CloudFront at %s with origin access control and https only', (functionURL) => {
+    const template = synthesize(functionURL);
 
     // A concrete URL is resolved while synthesizing, so the template holds the host.
     expectRequiredWiring(template, {
@@ -126,27 +126,27 @@ describe('function url origin', () => {
     'http://example.lambda-url.ap-northeast-1.on.aws/',
     'https://',
     'https:///',
-  ])('rejects resolved function URL %s', (functionUrl) => {
+  ])('rejects resolved function URL %s', (functionURL) => {
     const app = new App();
     const stack = new Stack(app, 'Edge');
     const originAccessControl = new FunctionUrlOriginAccessControl(stack, 'OriginAccessControl');
 
-    expect(() => new FunctionUrlOacOrigin({
-      functionUrl,
+    expect(() => new FunctionURLOacOrigin({
+      functionURL,
       originAccessControl,
-    })).toThrow('functionUrl must be an https URL that includes a host name');
+    })).toThrow('functionURL must be an https URL that includes a host name');
   });
 
   test('accepts a token function URL', () => {
     const app = new App();
     const stack = new Stack(app, 'Edge');
-    const functionUrl = new CfnParameter(stack, 'FunctionUrl', { type: 'String' }).valueAsString;
+    const functionURL = new CfnParameter(stack, 'FunctionUrl', { type: 'String' }).valueAsString;
     const originAccessControl = new FunctionUrlOriginAccessControl(stack, 'OriginAccessControl');
 
     new Distribution(stack, 'Distribution', {
       defaultBehavior: {
-        origin: new FunctionUrlOacOrigin({
-          functionUrl,
+        origin: new FunctionURLOacOrigin({
+          functionURL,
           originAccessControl,
         }),
       },
@@ -178,8 +178,8 @@ describe('function url origin', () => {
     const app = new App();
     const stack = new Stack(app, 'Edge');
 
-    expect(() => new FunctionUrlOacOrigin({
-      functionUrl: FUNCTION_URL,
+    expect(() => new FunctionURLOacOrigin({
+      functionURL: FUNCTION_URL,
       originAccessControl: create(stack),
     })).toThrow('originAccessControl must be a Lambda Function URL origin access control');
   });
@@ -213,8 +213,8 @@ describe('function url origin', () => {
     const app = new App();
     const stack = new Stack(app, 'Edge');
 
-    expect(() => new FunctionUrlOacOrigin({
-      functionUrl: FUNCTION_URL,
+    expect(() => new FunctionURLOacOrigin({
+      functionURL: FUNCTION_URL,
       originAccessControl: create(stack),
     })).not.toThrow();
   });

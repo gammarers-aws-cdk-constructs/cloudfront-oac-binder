@@ -2,7 +2,7 @@ import { App, ReferenceStrength, Stack } from 'aws-cdk-lib';
 import { Match, Template } from 'aws-cdk-lib/assertions';
 import { Distribution, FunctionUrlOriginAccessControl } from 'aws-cdk-lib/aws-cloudfront';
 import { Code, Function, Runtime } from 'aws-cdk-lib/aws-lambda';
-import { FunctionUrlOacOrigin } from '../src';
+import { FunctionURLOacOrigin } from '../src';
 
 const ACCOUNT = '123456789012';
 
@@ -24,12 +24,12 @@ describe('function url origin cross region', () => {
       handler: 'index.handler',
       code: Code.fromInline('exports.handler = async () => ({ statusCode: 200 });'),
     });
-    const functionUrl = handler.addFunctionUrl();
+    const functionURL = handler.addFunctionUrl();
 
     new Distribution(edgeStack, 'Distribution', {
       defaultBehavior: {
-        origin: new FunctionUrlOacOrigin({
-          functionUrl: Stack.consumeReference(functionUrl.url, ReferenceStrength.WEAK),
+        origin: new FunctionURLOacOrigin({
+          functionURL: Stack.consumeReference(functionURL.url, ReferenceStrength.WEAK),
           originAccessControl: new FunctionUrlOriginAccessControl(edgeStack, 'FunctionUrlOriginAccessControl'),
         }),
       },

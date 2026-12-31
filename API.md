@@ -3,28 +3,28 @@
 
 ## Structs <a name="Structs" id="Structs"></a>
 
-### FunctionUrlOacOriginCustomHeader <a name="FunctionUrlOacOriginCustomHeader" id="cloudfront-oac-binder.FunctionUrlOacOriginCustomHeader"></a>
+### FunctionURLOacOriginCustomHeader <a name="FunctionURLOacOriginCustomHeader" id="cloudfront-oac-binder.FunctionURLOacOriginCustomHeader"></a>
 
 One header CloudFront adds when it calls the origin.
 
-#### Initializer <a name="Initializer" id="cloudfront-oac-binder.FunctionUrlOacOriginCustomHeader.Initializer"></a>
+#### Initializer <a name="Initializer" id="cloudfront-oac-binder.FunctionURLOacOriginCustomHeader.Initializer"></a>
 
 ```typescript
-import { FunctionUrlOacOriginCustomHeader } from 'cloudfront-oac-binder'
+import { FunctionURLOacOriginCustomHeader } from 'cloudfront-oac-binder'
 
-const functionUrlOacOriginCustomHeader: FunctionUrlOacOriginCustomHeader = { ... }
+const functionURLOacOriginCustomHeader: FunctionURLOacOriginCustomHeader = { ... }
 ```
 
 #### Properties <a name="Properties" id="Properties"></a>
 
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
-| <code><a href="#cloudfront-oac-binder.FunctionUrlOacOriginCustomHeader.property.headerName">headerName</a></code> | <code>string</code> | Header name. |
-| <code><a href="#cloudfront-oac-binder.FunctionUrlOacOriginCustomHeader.property.headerValue">headerValue</a></code> | <code>string</code> | Header value. |
+| <code><a href="#cloudfront-oac-binder.FunctionURLOacOriginCustomHeader.property.headerName">headerName</a></code> | <code>string</code> | Header name. |
+| <code><a href="#cloudfront-oac-binder.FunctionURLOacOriginCustomHeader.property.headerValue">headerValue</a></code> | <code>string</code> | Header value. |
 
 ---
 
-##### `headerName`<sup>Required</sup> <a name="headerName" id="cloudfront-oac-binder.FunctionUrlOacOriginCustomHeader.property.headerName"></a>
+##### `headerName`<sup>Required</sup> <a name="headerName" id="cloudfront-oac-binder.FunctionURLOacOriginCustomHeader.property.headerName"></a>
 
 ```typescript
 public readonly headerName: string;
@@ -36,7 +36,7 @@ Header name.
 
 ---
 
-##### `headerValue`<sup>Required</sup> <a name="headerValue" id="cloudfront-oac-binder.FunctionUrlOacOriginCustomHeader.property.headerValue"></a>
+##### `headerValue`<sup>Required</sup> <a name="headerValue" id="cloudfront-oac-binder.FunctionURLOacOriginCustomHeader.property.headerValue"></a>
 
 ```typescript
 public readonly headerValue: string;
@@ -48,35 +48,35 @@ Header value.
 
 ---
 
-### FunctionUrlOacOriginProps <a name="FunctionUrlOacOriginProps" id="cloudfront-oac-binder.FunctionUrlOacOriginProps"></a>
+### FunctionURLOacOriginProps <a name="FunctionURLOacOriginProps" id="cloudfront-oac-binder.FunctionURLOacOriginProps"></a>
 
 Function URL origin addressed by its URL string and an origin access control.
 
-#### Initializer <a name="Initializer" id="cloudfront-oac-binder.FunctionUrlOacOriginProps.Initializer"></a>
+#### Initializer <a name="Initializer" id="cloudfront-oac-binder.FunctionURLOacOriginProps.Initializer"></a>
 
 ```typescript
-import { FunctionUrlOacOriginProps } from 'cloudfront-oac-binder'
+import { FunctionURLOacOriginProps } from 'cloudfront-oac-binder'
 
-const functionUrlOacOriginProps: FunctionUrlOacOriginProps = { ... }
+const functionURLOacOriginProps: FunctionURLOacOriginProps = { ... }
 ```
 
 #### Properties <a name="Properties" id="Properties"></a>
 
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
-| <code><a href="#cloudfront-oac-binder.FunctionUrlOacOriginProps.property.functionUrl">functionUrl</a></code> | <code>string</code> | Function URL. |
-| <code><a href="#cloudfront-oac-binder.FunctionUrlOacOriginProps.property.originAccessControl">originAccessControl</a></code> | <code>aws-cdk-lib.aws_cloudfront.IOriginAccessControl</code> | Origin access control in the same stack as the distribution. |
-| <code><a href="#cloudfront-oac-binder.FunctionUrlOacOriginProps.property.customHeaders">customHeaders</a></code> | <code><a href="#cloudfront-oac-binder.FunctionUrlOacOriginCustomHeader">FunctionUrlOacOriginCustomHeader</a>[]</code> | Headers CloudFront adds when it calls the Function URL. |
-| <code><a href="#cloudfront-oac-binder.FunctionUrlOacOriginProps.property.keepaliveTimeout">keepaliveTimeout</a></code> | <code>aws-cdk-lib.Duration</code> | How long CloudFront keeps its connection to the Function URL. |
-| <code><a href="#cloudfront-oac-binder.FunctionUrlOacOriginProps.property.originShieldRegion">originShieldRegion</a></code> | <code>string</code> | Region where Origin Shield runs. |
-| <code><a href="#cloudfront-oac-binder.FunctionUrlOacOriginProps.property.readTimeout">readTimeout</a></code> | <code>aws-cdk-lib.Duration</code> | How long CloudFront waits for the Function URL to respond. |
+| <code><a href="#cloudfront-oac-binder.FunctionURLOacOriginProps.property.functionURL">functionURL</a></code> | <code>string</code> | Function URL. |
+| <code><a href="#cloudfront-oac-binder.FunctionURLOacOriginProps.property.originAccessControl">originAccessControl</a></code> | <code>aws-cdk-lib.aws_cloudfront.IOriginAccessControl</code> | Origin access control in the same stack as the distribution. |
+| <code><a href="#cloudfront-oac-binder.FunctionURLOacOriginProps.property.customHeaders">customHeaders</a></code> | <code><a href="#cloudfront-oac-binder.FunctionURLOacOriginCustomHeader">FunctionURLOacOriginCustomHeader</a>[]</code> | Headers CloudFront adds when it calls the Function URL. |
+| <code><a href="#cloudfront-oac-binder.FunctionURLOacOriginProps.property.keepaliveTimeout">keepaliveTimeout</a></code> | <code>aws-cdk-lib.Duration</code> | How long CloudFront keeps its connection to the Function URL. |
+| <code><a href="#cloudfront-oac-binder.FunctionURLOacOriginProps.property.originShieldRegion">originShieldRegion</a></code> | <code>string</code> | Region where Origin Shield runs. |
+| <code><a href="#cloudfront-oac-binder.FunctionURLOacOriginProps.property.readTimeout">readTimeout</a></code> | <code>aws-cdk-lib.Duration</code> | How long CloudFront waits for the Function URL to respond. |
 
 ---
 
-##### `functionUrl`<sup>Required</sup> <a name="functionUrl" id="cloudfront-oac-binder.FunctionUrlOacOriginProps.property.functionUrl"></a>
+##### `functionURL`<sup>Required</sup> <a name="functionURL" id="cloudfront-oac-binder.FunctionURLOacOriginProps.property.functionURL"></a>
 
 ```typescript
-public readonly functionUrl: string;
+public readonly functionURL: string;
 ```
 
 - *Type:* string
@@ -87,7 +87,7 @@ A token is accepted. A trailing slash is optional.
 
 ---
 
-##### `originAccessControl`<sup>Required</sup> <a name="originAccessControl" id="cloudfront-oac-binder.FunctionUrlOacOriginProps.property.originAccessControl"></a>
+##### `originAccessControl`<sup>Required</sup> <a name="originAccessControl" id="cloudfront-oac-binder.FunctionURLOacOriginProps.property.originAccessControl"></a>
 
 ```typescript
 public readonly originAccessControl: IOriginAccessControl;
@@ -103,13 +103,13 @@ An imported control is not checked, because its origin type is unknown.
 
 ---
 
-##### `customHeaders`<sup>Optional</sup> <a name="customHeaders" id="cloudfront-oac-binder.FunctionUrlOacOriginProps.property.customHeaders"></a>
+##### `customHeaders`<sup>Optional</sup> <a name="customHeaders" id="cloudfront-oac-binder.FunctionURLOacOriginProps.property.customHeaders"></a>
 
 ```typescript
-public readonly customHeaders: FunctionUrlOacOriginCustomHeader[];
+public readonly customHeaders: FunctionURLOacOriginCustomHeader[];
 ```
 
-- *Type:* <a href="#cloudfront-oac-binder.FunctionUrlOacOriginCustomHeader">FunctionUrlOacOriginCustomHeader</a>[]
+- *Type:* <a href="#cloudfront-oac-binder.FunctionURLOacOriginCustomHeader">FunctionURLOacOriginCustomHeader</a>[]
 
 Headers CloudFront adds when it calls the Function URL.
 
@@ -117,7 +117,7 @@ Omitted values are left out of the template.
 
 ---
 
-##### `keepaliveTimeout`<sup>Optional</sup> <a name="keepaliveTimeout" id="cloudfront-oac-binder.FunctionUrlOacOriginProps.property.keepaliveTimeout"></a>
+##### `keepaliveTimeout`<sup>Optional</sup> <a name="keepaliveTimeout" id="cloudfront-oac-binder.FunctionURLOacOriginProps.property.keepaliveTimeout"></a>
 
 ```typescript
 public readonly keepaliveTimeout: Duration;
@@ -131,7 +131,7 @@ Omitted values are left out of the template.
 
 ---
 
-##### `originShieldRegion`<sup>Optional</sup> <a name="originShieldRegion" id="cloudfront-oac-binder.FunctionUrlOacOriginProps.property.originShieldRegion"></a>
+##### `originShieldRegion`<sup>Optional</sup> <a name="originShieldRegion" id="cloudfront-oac-binder.FunctionURLOacOriginProps.property.originShieldRegion"></a>
 
 ```typescript
 public readonly originShieldRegion: string;
@@ -145,7 +145,7 @@ Omitted values are left out of the template.
 
 ---
 
-##### `readTimeout`<sup>Optional</sup> <a name="readTimeout" id="cloudfront-oac-binder.FunctionUrlOacOriginProps.property.readTimeout"></a>
+##### `readTimeout`<sup>Optional</sup> <a name="readTimeout" id="cloudfront-oac-binder.FunctionURLOacOriginProps.property.readTimeout"></a>
 
 ```typescript
 public readonly readTimeout: Duration;
@@ -301,7 +301,7 @@ Omitted values are left out of the template.
 
 ## Classes <a name="Classes" id="Classes"></a>
 
-### FunctionUrlOacOrigin <a name="FunctionUrlOacOrigin" id="cloudfront-oac-binder.FunctionUrlOacOrigin"></a>
+### FunctionURLOacOrigin <a name="FunctionURLOacOrigin" id="cloudfront-oac-binder.FunctionURLOacOrigin"></a>
 
 - *Implements:* aws-cdk-lib.aws_cloudfront.IOrigin
 
@@ -311,23 +311,23 @@ CloudFront origin for a Lambda Function URL in any region.
 function's stack. The class is an {@link IOrigin}, so a distribution behavior
 or an origin group can take it.
 
-#### Initializers <a name="Initializers" id="cloudfront-oac-binder.FunctionUrlOacOrigin.Initializer"></a>
+#### Initializers <a name="Initializers" id="cloudfront-oac-binder.FunctionURLOacOrigin.Initializer"></a>
 
 ```typescript
-import { FunctionUrlOacOrigin } from 'cloudfront-oac-binder'
+import { FunctionURLOacOrigin } from 'cloudfront-oac-binder'
 
-new FunctionUrlOacOrigin(props: FunctionUrlOacOriginProps)
+new FunctionURLOacOrigin(props: FunctionURLOacOriginProps)
 ```
 
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
-| <code><a href="#cloudfront-oac-binder.FunctionUrlOacOrigin.Initializer.parameter.props">props</a></code> | <code><a href="#cloudfront-oac-binder.FunctionUrlOacOriginProps">FunctionUrlOacOriginProps</a></code> | Function URL and the origin access control in the distribution stack. |
+| <code><a href="#cloudfront-oac-binder.FunctionURLOacOrigin.Initializer.parameter.props">props</a></code> | <code><a href="#cloudfront-oac-binder.FunctionURLOacOriginProps">FunctionURLOacOriginProps</a></code> | Function URL and the origin access control in the distribution stack. |
 
 ---
 
-##### `props`<sup>Required</sup> <a name="props" id="cloudfront-oac-binder.FunctionUrlOacOrigin.Initializer.parameter.props"></a>
+##### `props`<sup>Required</sup> <a name="props" id="cloudfront-oac-binder.FunctionURLOacOrigin.Initializer.parameter.props"></a>
 
-- *Type:* <a href="#cloudfront-oac-binder.FunctionUrlOacOriginProps">FunctionUrlOacOriginProps</a>
+- *Type:* <a href="#cloudfront-oac-binder.FunctionURLOacOriginProps">FunctionURLOacOriginProps</a>
 
 Function URL and the origin access control in the distribution stack.
 
@@ -337,11 +337,11 @@ Function URL and the origin access control in the distribution stack.
 
 | **Name** | **Description** |
 | --- | --- |
-| <code><a href="#cloudfront-oac-binder.FunctionUrlOacOrigin.bind">bind</a></code> | Binds the origin to the associated Distribution. |
+| <code><a href="#cloudfront-oac-binder.FunctionURLOacOrigin.bind">bind</a></code> | Binds the origin to the associated Distribution. |
 
 ---
 
-##### `bind` <a name="bind" id="cloudfront-oac-binder.FunctionUrlOacOrigin.bind"></a>
+##### `bind` <a name="bind" id="cloudfront-oac-binder.FunctionURLOacOrigin.bind"></a>
 
 ```typescript
 public bind(scope: Construct, options: OriginBindOptions): OriginBindConfig
@@ -351,13 +351,13 @@ Binds the origin to the associated Distribution.
 
 Can be used to grant permissions, create dependent resources, etc.
 
-###### `scope`<sup>Required</sup> <a name="scope" id="cloudfront-oac-binder.FunctionUrlOacOrigin.bind.parameter.scope"></a>
+###### `scope`<sup>Required</sup> <a name="scope" id="cloudfront-oac-binder.FunctionURLOacOrigin.bind.parameter.scope"></a>
 
 - *Type:* constructs.Construct
 
 ---
 
-###### `options`<sup>Required</sup> <a name="options" id="cloudfront-oac-binder.FunctionUrlOacOrigin.bind.parameter.options"></a>
+###### `options`<sup>Required</sup> <a name="options" id="cloudfront-oac-binder.FunctionURLOacOrigin.bind.parameter.options"></a>
 
 - *Type:* aws-cdk-lib.aws_cloudfront.OriginBindOptions
 
