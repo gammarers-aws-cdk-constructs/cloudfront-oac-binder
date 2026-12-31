@@ -3,6 +3,51 @@
 
 ## Structs <a name="Structs" id="Structs"></a>
 
+### FunctionUrlOacOriginCustomHeader <a name="FunctionUrlOacOriginCustomHeader" id="cloudfront-oac-binder.FunctionUrlOacOriginCustomHeader"></a>
+
+One header CloudFront adds when it calls the origin.
+
+#### Initializer <a name="Initializer" id="cloudfront-oac-binder.FunctionUrlOacOriginCustomHeader.Initializer"></a>
+
+```typescript
+import { FunctionUrlOacOriginCustomHeader } from 'cloudfront-oac-binder'
+
+const functionUrlOacOriginCustomHeader: FunctionUrlOacOriginCustomHeader = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#cloudfront-oac-binder.FunctionUrlOacOriginCustomHeader.property.headerName">headerName</a></code> | <code>string</code> | Header name. |
+| <code><a href="#cloudfront-oac-binder.FunctionUrlOacOriginCustomHeader.property.headerValue">headerValue</a></code> | <code>string</code> | Header value. |
+
+---
+
+##### `headerName`<sup>Required</sup> <a name="headerName" id="cloudfront-oac-binder.FunctionUrlOacOriginCustomHeader.property.headerName"></a>
+
+```typescript
+public readonly headerName: string;
+```
+
+- *Type:* string
+
+Header name.
+
+---
+
+##### `headerValue`<sup>Required</sup> <a name="headerValue" id="cloudfront-oac-binder.FunctionUrlOacOriginCustomHeader.property.headerValue"></a>
+
+```typescript
+public readonly headerValue: string;
+```
+
+- *Type:* string
+
+Header value.
+
+---
+
 ### FunctionUrlOacOriginProps <a name="FunctionUrlOacOriginProps" id="cloudfront-oac-binder.FunctionUrlOacOriginProps"></a>
 
 Function URL origin addressed by its URL string and an origin access control.
@@ -21,7 +66,7 @@ const functionUrlOacOriginProps: FunctionUrlOacOriginProps = { ... }
 | --- | --- | --- |
 | <code><a href="#cloudfront-oac-binder.FunctionUrlOacOriginProps.property.functionUrl">functionUrl</a></code> | <code>string</code> | Function URL. |
 | <code><a href="#cloudfront-oac-binder.FunctionUrlOacOriginProps.property.originAccessControl">originAccessControl</a></code> | <code>aws-cdk-lib.aws_cloudfront.IOriginAccessControl</code> | Origin access control in the same stack as the distribution. |
-| <code><a href="#cloudfront-oac-binder.FunctionUrlOacOriginProps.property.customHeaders">customHeaders</a></code> | <code>{[ key: string ]: string}</code> | Headers CloudFront adds when it calls the Function URL. |
+| <code><a href="#cloudfront-oac-binder.FunctionUrlOacOriginProps.property.customHeaders">customHeaders</a></code> | <code><a href="#cloudfront-oac-binder.FunctionUrlOacOriginCustomHeader">FunctionUrlOacOriginCustomHeader</a>[]</code> | Headers CloudFront adds when it calls the Function URL. |
 | <code><a href="#cloudfront-oac-binder.FunctionUrlOacOriginProps.property.keepaliveTimeout">keepaliveTimeout</a></code> | <code>aws-cdk-lib.Duration</code> | How long CloudFront keeps its connection to the Function URL. |
 | <code><a href="#cloudfront-oac-binder.FunctionUrlOacOriginProps.property.originShieldRegion">originShieldRegion</a></code> | <code>string</code> | Region where Origin Shield runs. |
 | <code><a href="#cloudfront-oac-binder.FunctionUrlOacOriginProps.property.readTimeout">readTimeout</a></code> | <code>aws-cdk-lib.Duration</code> | How long CloudFront waits for the Function URL to respond. |
@@ -61,10 +106,10 @@ An imported control is not checked, because its origin type is unknown.
 ##### `customHeaders`<sup>Optional</sup> <a name="customHeaders" id="cloudfront-oac-binder.FunctionUrlOacOriginProps.property.customHeaders"></a>
 
 ```typescript
-public readonly customHeaders: {[ key: string ]: string};
+public readonly customHeaders: FunctionUrlOacOriginCustomHeader[];
 ```
 
-- *Type:* {[ key: string ]: string}
+- *Type:* <a href="#cloudfront-oac-binder.FunctionUrlOacOriginCustomHeader">FunctionUrlOacOriginCustomHeader</a>[]
 
 Headers CloudFront adds when it calls the Function URL.
 
@@ -114,6 +159,51 @@ Omitted values are left out of the template.
 
 ---
 
+### S3OacOriginCustomHeader <a name="S3OacOriginCustomHeader" id="cloudfront-oac-binder.S3OacOriginCustomHeader"></a>
+
+One header CloudFront adds when it calls the origin.
+
+#### Initializer <a name="Initializer" id="cloudfront-oac-binder.S3OacOriginCustomHeader.Initializer"></a>
+
+```typescript
+import { S3OacOriginCustomHeader } from 'cloudfront-oac-binder'
+
+const s3OacOriginCustomHeader: S3OacOriginCustomHeader = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#cloudfront-oac-binder.S3OacOriginCustomHeader.property.headerName">headerName</a></code> | <code>string</code> | Header name. |
+| <code><a href="#cloudfront-oac-binder.S3OacOriginCustomHeader.property.headerValue">headerValue</a></code> | <code>string</code> | Header value. |
+
+---
+
+##### `headerName`<sup>Required</sup> <a name="headerName" id="cloudfront-oac-binder.S3OacOriginCustomHeader.property.headerName"></a>
+
+```typescript
+public readonly headerName: string;
+```
+
+- *Type:* string
+
+Header name.
+
+---
+
+##### `headerValue`<sup>Required</sup> <a name="headerValue" id="cloudfront-oac-binder.S3OacOriginCustomHeader.property.headerValue"></a>
+
+```typescript
+public readonly headerValue: string;
+```
+
+- *Type:* string
+
+Header value.
+
+---
+
 ### S3OacOriginProps <a name="S3OacOriginProps" id="cloudfront-oac-binder.S3OacOriginProps"></a>
 
 S3 origin addressed by its regional domain name and an origin access control.
@@ -132,7 +222,7 @@ const s3OacOriginProps: S3OacOriginProps = { ... }
 | --- | --- | --- |
 | <code><a href="#cloudfront-oac-binder.S3OacOriginProps.property.bucketRegionalDomainName">bucketRegionalDomainName</a></code> | <code>string</code> | Bucket regional domain name (`bucket.bucketRegionalDomainName`). A token is accepted. |
 | <code><a href="#cloudfront-oac-binder.S3OacOriginProps.property.originAccessControl">originAccessControl</a></code> | <code>aws-cdk-lib.aws_cloudfront.IOriginAccessControl</code> | Origin access control in the same stack as the distribution. |
-| <code><a href="#cloudfront-oac-binder.S3OacOriginProps.property.customHeaders">customHeaders</a></code> | <code>{[ key: string ]: string}</code> | Headers CloudFront adds when it calls the bucket. |
+| <code><a href="#cloudfront-oac-binder.S3OacOriginProps.property.customHeaders">customHeaders</a></code> | <code><a href="#cloudfront-oac-binder.S3OacOriginCustomHeader">S3OacOriginCustomHeader</a>[]</code> | Headers CloudFront adds when it calls the bucket. |
 | <code><a href="#cloudfront-oac-binder.S3OacOriginProps.property.originPath">originPath</a></code> | <code>string</code> | Path CloudFront appends to the bucket domain. |
 | <code><a href="#cloudfront-oac-binder.S3OacOriginProps.property.originShieldRegion">originShieldRegion</a></code> | <code>string</code> | Region where Origin Shield runs. |
 
@@ -169,10 +259,10 @@ An imported control is not checked, because its origin type is unknown.
 ##### `customHeaders`<sup>Optional</sup> <a name="customHeaders" id="cloudfront-oac-binder.S3OacOriginProps.property.customHeaders"></a>
 
 ```typescript
-public readonly customHeaders: {[ key: string ]: string};
+public readonly customHeaders: S3OacOriginCustomHeader[];
 ```
 
-- *Type:* {[ key: string ]: string}
+- *Type:* <a href="#cloudfront-oac-binder.S3OacOriginCustomHeader">S3OacOriginCustomHeader</a>[]
 
 Headers CloudFront adds when it calls the bucket.
 

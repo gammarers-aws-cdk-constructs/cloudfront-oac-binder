@@ -1,5 +1,6 @@
-import { Fn, Token, type Duration } from 'aws-cdk-lib';
+import { Fn, Token, type Duration, type IResolvable } from 'aws-cdk-lib';
 import {
+  CfnOriginAccessControl,
   OriginAccessControlOriginType,
   OriginBase,
   OriginProtocolPolicy,
@@ -8,9 +9,32 @@ import {
   type IOrigin,
   type IOriginAccessControl,
 } from 'aws-cdk-lib/aws-cloudfront';
-import { ensureMatchingOriginAccessControl } from './ensure-matching-origin-access-control';
 
 const HTTPS_PREFIX = 'https://';
+
+/**
+ * One header CloudFront adds when it calls the origin.
+ */
+export interface FunctionUrlOacOriginCustomHeader {
+  /**
+   * Header name.
+   */
+  readonly headerName: string;
+
+  /**
+   * Header value.
+   */
+  readonly headerValue: string;
+}
+
+/**
+ * Convert the public header list into the map OriginBase expects.
+ */
+const customHeaderMap = (
+  customHeaders: readonly FunctionUrlOacOriginCustomHeader[],
+): Record<string, string> => {
+  return Object.fromEntries(customHeaders.map((header) => [header.headerName, header.headerValue]));
+};
 
 /**
  * Reject a resolved Function URL that is not https or has no host name.
@@ -30,6 +54,54 @@ const ensureFunctionUrl = (functionUrl: string): void => {
   }
 
   throw new Error('functionUrl must be an https URL that includes a host name');
+};
+
+/**
+ * Read the origin type of an origin access control created in this app.
+ * Imported controls have no CloudFormation resource, so the type stays unknown.
+ */
+const originTypeOf = (originAccessControl: IOriginAccessControl): string | undefined => {
+  const child = originAccessControl.node.defaultChild;
+
+  if (!CfnOriginAccessControl.isCfnOriginAccessControl(child)) {
+    return undefined;
+  }
+
+  const config = child.originAccessControlConfig;
+
+  if (!isOriginAccessControlConfig(config)) {
+    return undefined;
+  }
+
+  if (Token.isUnresolved(config.originAccessControlOriginType)) {
+    return undefined;
+  }
+
+  return config.originAccessControlOriginType;
+};
+
+const isOriginAccessControlConfig = (
+  config: IResolvable | CfnOriginAccessControl.OriginAccessControlConfigProperty,
+): config is CfnOriginAccessControl.OriginAccessControlConfigProperty => {
+  return !Token.isUnresolved(config);
+};
+
+/**
+ * Reject a same-app origin access control whose origin type is known and is not a Function URL.
+ * Skip the check when the type cannot be read.
+ */
+const ensureFunctionUrlOriginAccessControl = (originAccessControl: IOriginAccessControl): void => {
+  const originType = originTypeOf(originAccessControl);
+
+  if (originType === undefined) {
+    return;
+  }
+
+  if (originType === OriginAccessControlOriginType.LAMBDA) {
+    return;
+  }
+
+  throw new Error('originAccessControl must be a Lambda Function URL origin access control');
 };
 
 /**
@@ -65,7 +137,7 @@ export interface FunctionUrlOacOriginProps {
    * Headers CloudFront adds when it calls the Function URL.
    * Omitted values are left out of the template.
    */
-  readonly customHeaders?: Record<string, string>;
+  readonly customHeaders?: FunctionUrlOacOriginCustomHeader[];
 
   /**
    * Region where Origin Shield runs. Omitted values are left out of the template.
@@ -91,18 +163,14 @@ export class FunctionUrlOacOrigin extends OriginBase implements IOrigin {
    */
   constructor(props: FunctionUrlOacOriginProps) {
     ensureFunctionUrl(props.functionUrl);
-    ensureMatchingOriginAccessControl(
-      props.originAccessControl,
-      OriginAccessControlOriginType.LAMBDA,
-      'originAccessControl must be a Lambda Function URL origin access control',
-    );
+    ensureFunctionUrlOriginAccessControl(props.originAccessControl);
 
     // `https://host/path` splits into `https:`, ``, and `host`.
     const domainName = Fn.select(2, Fn.split('/', props.functionUrl));
 
     super(domainName, {
       originAccessControlId: props.originAccessControl.originAccessControlId,
-      ...(props.customHeaders !== undefined ? { customHeaders: props.customHeaders } : {}),
+      ...(props.customHeaders !== undefined ? { customHeaders: customHeaderMap(props.customHeaders) } : {}),
       ...(props.originShieldRegion !== undefined ? { originShieldRegion: props.originShieldRegion } : {}),
     });
 

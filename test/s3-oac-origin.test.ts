@@ -10,13 +10,13 @@ import {
   type IOriginAccessControl,
   type OriginAccessControlReference,
 } from 'aws-cdk-lib/aws-cloudfront';
-import { S3OacOrigin } from '../src';
+import { S3OacOrigin, type S3OacOriginCustomHeader } from '../src';
 
 const BUCKET_DOMAIN = 'example.s3.ap-northeast-1.amazonaws.com';
 
 const synthesize = (bucketRegionalDomainName: string, props: {
   originPath?: string;
-  customHeaders?: Record<string, string>;
+  customHeaders?: S3OacOriginCustomHeader[];
   originShieldRegion?: string;
 } = {}): Template => {
   const app = new App();
@@ -92,7 +92,7 @@ describe('s3 origin', () => {
   test('includes headers and origin shield only when set', () => {
     const template = synthesize(BUCKET_DOMAIN, {
       originPath: 'images',
-      customHeaders: { 'X-Origin': 'file-transfer' },
+      customHeaders: [{ headerName: 'X-Origin', headerValue: 'file-transfer' }],
       originShieldRegion: 'ap-northeast-1',
     });
 
@@ -121,7 +121,7 @@ describe('s3 origin', () => {
       name: 'path headers and shield',
       props: {
         originPath: 'images',
-        customHeaders: { 'X-Origin': 'file-transfer' },
+        customHeaders: [{ headerName: 'X-Origin', headerValue: 'file-transfer' }],
         originShieldRegion: 'ap-northeast-1',
       },
     },

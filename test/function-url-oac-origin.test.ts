@@ -10,14 +10,14 @@ import {
   type IOriginAccessControl,
   type OriginAccessControlReference,
 } from 'aws-cdk-lib/aws-cloudfront';
-import { FunctionUrlOacOrigin } from '../src';
+import { FunctionUrlOacOrigin, type FunctionUrlOacOriginCustomHeader } from '../src';
 
 const FUNCTION_URL = 'https://example.lambda-url.ap-northeast-1.on.aws/';
 
 const synthesize = (functionUrl: string, props: {
   readTimeout?: Duration;
   keepaliveTimeout?: Duration;
-  customHeaders?: Record<string, string>;
+  customHeaders?: FunctionUrlOacOriginCustomHeader[];
   originShieldRegion?: string;
 } = {}): Template => {
   const app = new App();
@@ -80,7 +80,7 @@ describe('function url origin', () => {
     const template = synthesize(FUNCTION_URL, {
       readTimeout: Duration.seconds(10),
       keepaliveTimeout: Duration.seconds(6),
-      customHeaders: { 'X-Origin': 'file-transfer' },
+      customHeaders: [{ headerName: 'X-Origin', headerValue: 'file-transfer' }],
       originShieldRegion: 'ap-northeast-1',
     });
 
@@ -117,7 +117,7 @@ describe('function url origin', () => {
       props: {
         readTimeout: Duration.seconds(10),
         keepaliveTimeout: Duration.seconds(6),
-        customHeaders: { 'X-Origin': 'file-transfer' },
+        customHeaders: [{ headerName: 'X-Origin', headerValue: 'file-transfer' }],
         originShieldRegion: 'ap-northeast-1',
       },
     },
