@@ -21,7 +21,7 @@ The distribution stack receives only origin properties. `bind` does not create p
 
 1. Create the function, its Function URL, and the bucket in the origin stack. Set the Function URL auth type to `AWS_IAM`. Create the matching origin access controls in the distribution stack.
 2. Pass the Function URL and `bucketRegionalDomainName` through `Stack.consumeReference(..., ReferenceStrength.WEAK)`. The distribution template reads them with `Fn::GetStackOutput`.
-3. `FunctionUrlOacOrigin` takes the host from the URL. A resolved URL must start with `https://` and include a host name. The origin uses HTTPS only and TLS 1.2. `S3OacOrigin` sets `OriginAccessIdentity` to an empty string and sends the origin access control id.
+3. `FunctionURLOacOrigin` takes the host from the URL. A resolved URL must start with `https://` and include a host name. The origin uses HTTPS only and TLS 1.2. `S3OacOrigin` sets `OriginAccessIdentity` to an empty string and sends the origin access control id.
 4. On the behavior that calls the Function URL, set `OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER`. Origin Access Control signs the request with the Function URL host. Forwarding the viewer's Host header makes that signature fail.
 5. In the origin stack, grant `cloudfront.amazonaws.com` both `lambda:InvokeFunctionUrl` and `lambda:InvokeFunction`, with `sourceArn` set to the distribution ARN. Append the bucket policy with `S3SecureBucket.addOriginPolicy` for a `CLOUDFRONT_ORIGIN_EXTERNAL_POLICY_BUCKET`. Timeouts, headers, origin path, and Origin Shield are written only when you set them.
 
@@ -56,6 +56,8 @@ Use two stacks when the function and the bucket are in a different region from t
 ```typescript
 import { App, CfnOutput, CfnParameter, ReferenceStrength, Stack } from 'aws-cdk-lib';
 import {
+  AllowedMethods,
+  CachePolicy,
   Distribution,
   FunctionUrlOriginAccessControl,
   OriginRequestPolicy,
@@ -65,7 +67,7 @@ import {
 import { ServicePrincipal } from 'aws-cdk-lib/aws-iam';
 import { Code, Function, FunctionUrlAuthType, Runtime } from 'aws-cdk-lib/aws-lambda';
 import { BucketPolicy } from 'aws-cdk-lib/aws-s3';
-import { FunctionUrlOacOrigin, S3OacOrigin } from 'cloudfront-oac-binder';
+import { FunctionURLOacOrigin, S3OacOrigin } from 'cloudfront-oac-binder';
 import { S3SecureBucket, S3SecureBucketType } from 's3-secure-bucket';
 
 const app = new App({
@@ -92,7 +94,7 @@ const handler = new Function(originStack, 'Handler', {
   handler: 'index.handler',
   code: Code.fromInline('exports.handler = async () => ({ statusCode: 200, body: "ok" });'),
 });
-const functionUrl = handler.addFunctionUrl({
+const functionURL = handler.addFunctionUrl({
   authType: FunctionUrlAuthType.AWS_IAM,
 });
 const originBucket = new S3SecureBucket(originStack, 'OriginBucket', {
@@ -109,11 +111,16 @@ const distribution = new Distribution(edgeStack, 'Distribution', {
   },
   additionalBehaviors: {
     // OAC signs the Function URL host, so the viewer Host header must not be forwarded.
+    // CachingOptimized leaves query strings and cookies out of the cache key, while
+    // ALL_VIEWER_EXCEPT_HOST_HEADER still forwards them. A cached API response can
+    // then be served to a different viewer. Disable caching for this API path.
     '/api/*': {
-      origin: new FunctionUrlOacOrigin({
-        functionUrl: Stack.consumeReference(functionUrl.url, ReferenceStrength.WEAK),
+      origin: new FunctionURLOacOrigin({
+        functionURL: Stack.consumeReference(functionURL.url, ReferenceStrength.WEAK),
         originAccessControl: new FunctionUrlOriginAccessControl(edgeStack, 'FunctionUrlOriginAccessControl'),
       }),
+      allowedMethods: AllowedMethods.ALLOW_ALL,
+      cachePolicy: CachePolicy.CACHING_DISABLED,
       originRequestPolicy: OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER,
       viewerProtocolPolicy: ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
     },
@@ -158,15 +165,15 @@ Deploy checklist:
 
 ## Options
 
-### FunctionUrlOacOrigin
+### FunctionURLOacOrigin
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `functionUrl` | `string` | Yes | Function URL. A token is accepted. A trailing slash is optional. A resolved value must start with `https://` and include a host name. |
-| `originAccessControl` | `cloudfront.IOriginAccessControl` | Yes | Origin access control in the distribution stack. Use a Lambda Function URL access control. |
+| `functionURL` | `string` | Yes | Function URL. A token is accepted. A trailing slash is optional. A resolved value must start with `https://` and include a host name. |
+| `originAccessControl` | `cloudfront.IOriginAccessControl` | Yes | Origin access control in the distribution stack. Use a Lambda Function URL access control. A same-app control with a different origin type fails at construction. An imported control is not checked, because its origin type is unknown. |
 | `readTimeout` | `Duration` | No | How long CloudFront waits for the Function URL to respond. Omitted values are left out of the template. |
 | `keepaliveTimeout` | `Duration` | No | How long CloudFront keeps its connection to the Function URL. Omitted values are left out of the template. |
-| `customHeaders` | `{[ key: string ]: string}` | No | Headers CloudFront adds when it calls the Function URL. Omitted values are left out of the template. |
+| `customHeaders` | `FunctionURLOacOriginCustomHeader[]` | No | Headers CloudFront adds when it calls the Function URL. Omitted values are left out of the template. |
 | `originShieldRegion` | `string` | No | Region where Origin Shield runs. Omitted values are left out of the template. |
 
 ### S3OacOrigin
@@ -174,9 +181,9 @@ Deploy checklist:
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
 | `bucketRegionalDomainName` | `string` | Yes | Bucket regional domain name (`bucket.bucketRegionalDomainName`). A token is accepted. |
-| `originAccessControl` | `cloudfront.IOriginAccessControl` | Yes | Origin access control in the distribution stack. Use an S3 access control. |
+| `originAccessControl` | `cloudfront.IOriginAccessControl` | Yes | Origin access control in the distribution stack. Use an S3 access control. A same-app control with a different origin type fails at construction. An imported control is not checked, because its origin type is unknown. |
 | `originPath` | `string` | No | Path CloudFront appends to the bucket domain. A resolved value gains a leading slash and loses a trailing slash. A token is kept as given. Omitted values are left out of the template. |
-| `customHeaders` | `{[ key: string ]: string}` | No | Headers CloudFront adds when it calls the bucket. Omitted values are left out of the template. |
+| `customHeaders` | `S3OacOriginCustomHeader[]` | No | Headers CloudFront adds when it calls the bucket. Omitted values are left out of the template. |
 | `originShieldRegion` | `string` | No | Region where Origin Shield runs. Omitted values are left out of the template. |
 
 ## API
@@ -191,9 +198,19 @@ See [API.md](API.md).
 
 ## Notes
 
-- Use a Lambda Function URL origin access control with `FunctionUrlOacOrigin`, and an S3 origin access control with `S3OacOrigin`. A mismatched origin type fails when CloudFormation deploys the distribution.
+- Use a Lambda Function URL origin access control with `FunctionURLOacOrigin`, and an S3 origin access control with `S3OacOrigin`. A mismatched origin access control created in the same app fails at construction. An origin access control imported with `fromOriginAccessControlId` is not checked, because its type is unknown, and a mismatch fails when CloudFormation deploys the distribution.
 - The Function URL auth type must be `AWS_IAM` when the origin access control signs requests.
 - Do not pass the distribution object back into the origin stack. CDK rejects the cycle with the weak origin references. Pass the distribution ARN in as a string, and use that string as `sourceArn` and as the argument to `addOriginPolicy`.
+
+## Troubleshooting
+
+- Function URL `POST` and `PUT` requests fail with a signature error unless the viewer sends the SHA-256 of the request body in the `x-amz-content-sha256` header. Lambda does not accept unsigned payloads.
+- The default origin access control signing behavior is `always`. CloudFront then overwrites any viewer `Authorization` header with its own signature.
+- A `403` from the Function URL or the bucket usually comes from one of these:
+  - The behavior forwards the viewer Host header. Use `OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER`.
+  - A `POST` or `PUT` request omitted `x-amz-content-sha256`.
+  - The origin stack did not grant CloudFront `lambda:InvokeFunctionUrl` and `lambda:InvokeFunction`, or did not attach the bucket policy.
+  - The origin access control type does not match the origin. A Lambda Function URL origin needs a Function URL access control, and an S3 origin needs an S3 access control.
 
 ## License
 
