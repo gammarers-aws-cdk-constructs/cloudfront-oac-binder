@@ -202,6 +202,16 @@ See [API.md](API.md).
 - The Function URL auth type must be `AWS_IAM` when the origin access control signs requests.
 - Do not pass the distribution object back into the origin stack. CDK rejects the cycle with the weak origin references. Pass the distribution ARN in as a string, and use that string as `sourceArn` and as the argument to `addOriginPolicy`.
 
+## Troubleshooting
+
+- Function URL `POST` and `PUT` requests fail with a signature error unless the viewer sends the SHA-256 of the request body in the `x-amz-content-sha256` header. Lambda does not accept unsigned payloads.
+- The default origin access control signing behavior is `always`. CloudFront then overwrites any viewer `Authorization` header with its own signature.
+- A `403` from the Function URL or the bucket usually comes from one of these:
+  - The behavior forwards the viewer Host header. Use `OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER`.
+  - A `POST` or `PUT` request omitted `x-amz-content-sha256`.
+  - The origin stack did not grant CloudFront `lambda:InvokeFunctionUrl` and `lambda:InvokeFunction`, or did not attach the bucket policy.
+  - The origin access control type does not match the origin. A Lambda Function URL origin needs a Function URL access control, and an S3 origin needs an S3 access control.
+
 ## License
 
 This project is licensed under the Apache-2.0 License.
