@@ -56,6 +56,8 @@ Use two stacks when the function and the bucket are in a different region from t
 ```typescript
 import { App, CfnOutput, CfnParameter, ReferenceStrength, Stack } from 'aws-cdk-lib';
 import {
+  AllowedMethods,
+  CachePolicy,
   Distribution,
   FunctionUrlOriginAccessControl,
   OriginRequestPolicy,
@@ -109,11 +111,16 @@ const distribution = new Distribution(edgeStack, 'Distribution', {
   },
   additionalBehaviors: {
     // OAC signs the Function URL host, so the viewer Host header must not be forwarded.
+    // CachingOptimized leaves query strings and cookies out of the cache key, while
+    // ALL_VIEWER_EXCEPT_HOST_HEADER still forwards them. A cached API response can
+    // then be served to a different viewer. Disable caching for this API path.
     '/api/*': {
       origin: new FunctionUrlOacOrigin({
         functionUrl: Stack.consumeReference(functionUrl.url, ReferenceStrength.WEAK),
         originAccessControl: new FunctionUrlOriginAccessControl(edgeStack, 'FunctionUrlOriginAccessControl'),
       }),
+      allowedMethods: AllowedMethods.ALLOW_ALL,
+      cachePolicy: CachePolicy.CACHING_DISABLED,
       originRequestPolicy: OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER,
       viewerProtocolPolicy: ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
     },
