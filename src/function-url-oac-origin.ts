@@ -1,5 +1,6 @@
 import { Fn, Token, type Duration } from 'aws-cdk-lib';
 import {
+  OriginAccessControlOriginType,
   OriginBase,
   OriginProtocolPolicy,
   OriginSslPolicy,
@@ -7,6 +8,7 @@ import {
   type IOrigin,
   type IOriginAccessControl,
 } from 'aws-cdk-lib/aws-cloudfront';
+import { ensureMatchingOriginAccessControl } from './ensure-matching-origin-access-control';
 
 const HTTPS_PREFIX = 'https://';
 
@@ -41,7 +43,9 @@ export interface FunctionUrlOacOriginProps {
 
   /**
    * Origin access control in the same stack as the distribution.
-   * Use a Lambda Function URL access control. A mismatched origin type fails at deploy time.
+   * Use a Lambda Function URL access control.
+   * A same-app control with a different origin type fails at construction.
+   * An imported control is not checked, because its origin type is unknown.
    */
   readonly originAccessControl: IOriginAccessControl;
 
@@ -83,9 +87,15 @@ export class FunctionUrlOacOrigin extends OriginBase implements IOrigin {
   /**
    * @param props Function URL and the origin access control in the distribution stack.
    * @throws Error when a resolved `functionUrl` is not an https URL with a host name.
+   * @throws Error when a same-app `originAccessControl` is not a Lambda Function URL origin access control.
    */
   constructor(props: FunctionUrlOacOriginProps) {
     ensureFunctionUrl(props.functionUrl);
+    ensureMatchingOriginAccessControl(
+      props.originAccessControl,
+      OriginAccessControlOriginType.LAMBDA,
+      'originAccessControl must be a Lambda Function URL origin access control',
+    );
 
     // `https://host/path` splits into `https:`, ``, and `host`.
     const domainName = Fn.select(2, Fn.split('/', props.functionUrl));

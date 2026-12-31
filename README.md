@@ -198,7 +198,7 @@ See [API.md](API.md).
 
 ## Notes
 
-- Use a Lambda Function URL origin access control with `FunctionUrlOacOrigin`, and an S3 origin access control with `S3OacOrigin`. A mismatched origin type fails when CloudFormation deploys the distribution.
+- Use a Lambda Function URL origin access control with `FunctionUrlOacOrigin`, and an S3 origin access control with `S3OacOrigin`. A mismatched origin access control created in the same app fails at construction. An origin access control imported with `fromOriginAccessControlId` is not checked, because its type is unknown, and a mismatch fails when CloudFormation deploys the distribution.
 - The Function URL auth type must be `AWS_IAM` when the origin access control signs requests.
 - Do not pass the distribution object back into the origin stack. CDK rejects the cycle with the weak origin references. Pass the distribution ARN in as a string, and use that string as `sourceArn` and as the argument to `addOriginPolicy`.
 

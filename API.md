@@ -52,7 +52,9 @@ public readonly originAccessControl: IOriginAccessControl;
 
 Origin access control in the same stack as the distribution.
 
-Use a Lambda Function URL access control. A mismatched origin type fails at deploy time.
+Use a Lambda Function URL access control.
+A same-app control with a different origin type fails at construction.
+An imported control is not checked, because its origin type is unknown.
 
 ---
 
@@ -158,7 +160,9 @@ public readonly originAccessControl: IOriginAccessControl;
 
 Origin access control in the same stack as the distribution.
 
-Use an S3 access control. A mismatched origin type fails at deploy time.
+Use an S3 access control.
+A same-app control with a different origin type fails at construction.
+An imported control is not checked, because its origin type is unknown.
 
 ---
 

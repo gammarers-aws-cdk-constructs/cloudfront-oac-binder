@@ -1,9 +1,11 @@
 import {
+  OriginAccessControlOriginType,
   OriginBase,
   type CfnDistribution,
   type IOrigin,
   type IOriginAccessControl,
 } from 'aws-cdk-lib/aws-cloudfront';
+import { ensureMatchingOriginAccessControl } from './ensure-matching-origin-access-control';
 
 /**
  * S3 origin addressed by its regional domain name and an origin access control.
@@ -16,7 +18,9 @@ export interface S3OacOriginProps {
 
   /**
    * Origin access control in the same stack as the distribution.
-   * Use an S3 access control. A mismatched origin type fails at deploy time.
+   * Use an S3 access control.
+   * A same-app control with a different origin type fails at construction.
+   * An imported control is not checked, because its origin type is unknown.
    */
   readonly originAccessControl: IOriginAccessControl;
 
@@ -49,8 +53,15 @@ export interface S3OacOriginProps {
 export class S3OacOrigin extends OriginBase implements IOrigin {
   /**
    * @param props Bucket regional domain name and the origin access control in the distribution stack.
+   * @throws Error when a same-app `originAccessControl` is not an S3 origin access control.
    */
   constructor(props: S3OacOriginProps) {
+    ensureMatchingOriginAccessControl(
+      props.originAccessControl,
+      OriginAccessControlOriginType.S3,
+      'originAccessControl must be an S3 origin access control',
+    );
+
     super(props.bucketRegionalDomainName, {
       originAccessControlId: props.originAccessControl.originAccessControlId,
       ...(props.originPath !== undefined ? { originPath: props.originPath } : {}),

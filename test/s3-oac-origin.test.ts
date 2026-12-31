@@ -1,6 +1,15 @@
-import { App, CfnParameter, Stack } from 'aws-cdk-lib';
+import { App, CfnParameter, Lazy, Resource, Stack } from 'aws-cdk-lib';
 import { Template } from 'aws-cdk-lib/assertions';
-import { Distribution, S3OriginAccessControl } from 'aws-cdk-lib/aws-cloudfront';
+import {
+  CfnCloudFrontOriginAccessIdentity,
+  CfnOriginAccessControl,
+  Distribution,
+  FunctionUrlOriginAccessControl,
+  MediaPackageV2OriginAccessControl,
+  S3OriginAccessControl,
+  type IOriginAccessControl,
+  type OriginAccessControlReference,
+} from 'aws-cdk-lib/aws-cloudfront';
 import { S3OacOrigin } from '../src';
 
 const BUCKET_DOMAIN = 'example.s3.ap-northeast-1.amazonaws.com';
@@ -141,4 +150,139 @@ describe('s3 origin', () => {
     expect(originOf(template).OriginPath).toEqual({ Ref: 'OriginPath' });
     template.resourceCountIs('AWS::S3::BucketPolicy', 0);
   });
+
+  test.each([
+    {
+      name: 'a Function URL origin access control',
+      create: (stack: Stack): IOriginAccessControl => new FunctionUrlOriginAccessControl(stack, 'OriginAccessControl'),
+    },
+    {
+      name: 'a MediaPackage V2 origin access control',
+      create: (stack: Stack): IOriginAccessControl => new MediaPackageV2OriginAccessControl(stack, 'OriginAccessControl'),
+    },
+    {
+      name: 'a wrapped Lambda Cfn origin access control',
+      create: (stack: Stack): IOriginAccessControl => new WrappedCfnOriginAccessControl(stack, 'OriginAccessControl', 'lambda'),
+    },
+  ])('rejects $name', ({ create }) => {
+    const app = new App();
+    const stack = new Stack(app, 'Edge');
+
+    expect(() => new S3OacOrigin({
+      bucketRegionalDomainName: BUCKET_DOMAIN,
+      originAccessControl: create(stack),
+    })).toThrow('originAccessControl must be an S3 origin access control');
+  });
+
+  test.each([
+    {
+      name: 'an imported origin access control',
+      create: (stack: Stack): IOriginAccessControl => FunctionUrlOriginAccessControl.fromOriginAccessControlId(stack, 'OriginAccessControl', 'imported-oac'),
+    },
+    {
+      name: 'a wrapped S3 Cfn origin access control',
+      create: (stack: Stack): IOriginAccessControl => new WrappedCfnOriginAccessControl(stack, 'OriginAccessControl', 's3'),
+    },
+    {
+      name: 'a wrapped Cfn origin access control whose type is a token',
+      create: (stack: Stack): IOriginAccessControl => new WrappedCfnOriginAccessControl(
+        stack,
+        'OriginAccessControl',
+        new CfnParameter(stack, 'OriginType', { type: 'String' }).valueAsString,
+      ),
+    },
+    {
+      name: 'a wrapped Cfn origin access control whose config is a token',
+      create: (stack: Stack): IOriginAccessControl => new TokenConfigOriginAccessControl(stack, 'OriginAccessControl'),
+    },
+    {
+      name: 'an origin access control whose default child is not a Cfn origin access control',
+      create: (stack: Stack): IOriginAccessControl => new OpaqueOriginAccessControl(stack, 'OriginAccessControl'),
+    },
+  ])('accepts $name', ({ create }) => {
+    const app = new App();
+    const stack = new Stack(app, 'Edge');
+
+    expect(() => new S3OacOrigin({
+      bucketRegionalDomainName: BUCKET_DOMAIN,
+      originAccessControl: create(stack),
+    })).not.toThrow();
+  });
 });
+
+class WrappedCfnOriginAccessControl extends Resource implements IOriginAccessControl {
+  public readonly originAccessControlId: string;
+
+  constructor(scope: Stack, id: string, originAccessControlOriginType: string) {
+    super(scope, id);
+
+    const resource = new CfnOriginAccessControl(this, 'Resource', {
+      originAccessControlConfig: {
+        name: id,
+        originAccessControlOriginType,
+        signingBehavior: 'always',
+        signingProtocol: 'sigv4',
+      },
+    });
+
+    this.originAccessControlId = resource.attrId;
+  }
+
+  public get originAccessControlRef(): OriginAccessControlReference {
+    return {
+      originAccessControlId: this.originAccessControlId,
+    };
+  }
+}
+
+class TokenConfigOriginAccessControl extends Resource implements IOriginAccessControl {
+  public readonly originAccessControlId: string;
+
+  constructor(scope: Stack, id: string) {
+    super(scope, id);
+
+    const resource = new CfnOriginAccessControl(this, 'Resource', {
+      originAccessControlConfig: {
+        name: id,
+        originAccessControlOriginType: 'lambda',
+        signingBehavior: 'always',
+        signingProtocol: 'sigv4',
+      },
+    });
+    resource.originAccessControlConfig = Lazy.any({
+      produce: () => ({
+        name: id,
+        originAccessControlOriginType: 'lambda',
+        signingBehavior: 'always',
+        signingProtocol: 'sigv4',
+      }),
+    });
+
+    this.originAccessControlId = resource.attrId;
+  }
+
+  public get originAccessControlRef(): OriginAccessControlReference {
+    return {
+      originAccessControlId: this.originAccessControlId,
+    };
+  }
+}
+
+class OpaqueOriginAccessControl extends Resource implements IOriginAccessControl {
+  public readonly originAccessControlId = 'opaque-oac';
+
+  constructor(scope: Stack, id: string) {
+    super(scope, id);
+    new CfnCloudFrontOriginAccessIdentity(this, 'Identity', {
+      cloudFrontOriginAccessIdentityConfig: {
+        comment: 'opaque',
+      },
+    });
+  }
+
+  public get originAccessControlRef(): OriginAccessControlReference {
+    return {
+      originAccessControlId: this.originAccessControlId,
+    };
+  }
+}
